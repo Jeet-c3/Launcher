@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Launcher</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background-color: black; overflow-x: hidden; }
+
+    /* --- LOADING SCREEN (UNCHANGED) --- */
+    #Loding {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 40px;
+      padding: 0 50px;
+    }
+
+    #Loding h1 {
+      font-size: 80px;
+      background: linear-gradient(270deg, #ff00ff, #00ffff, #ffcc00, #00ff00, white);
+      background-size: 1000% 1000%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientMove 20s ease infinite;
+    } 
+
+    #Loding a {
+      display: inline-block;
+      border: 3px solid rgb(0, 255, 255);
+      border-end-end-radius: 30px;
+      border-top-left-radius: 30px;
+      font-size: xx-large;
+      margin: 50px;
+      padding: 15px 25px;
+      text-decoration: none;
+      color: cyan;
+      background-color: transparent;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    #Loding a:hover {
+      box-shadow: 0px 0 20px cyan;
+      border-radius: 0 30px 0 30px;
+      background: linear-gradient(45deg, deeppink, aqua, mediumspringgreen, cyan, white, lime);
+      background-size: 800% 800%;
+      -webkit-background-clip: border-box;
+      animation: gradientMove 6s ease-in-out infinite;
+      color: black!important;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .side-images {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      opacity: 0;
+      transition: opacity 1s ease;
+      z-index: 1;
+      pointer-events: none; /* Prevent clicking images */
+    }
+
+    .side-images img {
+      width: 250px;
+      height: 210px;
+      object-fit: cover;
+      opacity: 0.8;
+      animation: floatMove 4s ease-in-out infinite alternate;
+    }
+
+    #left-images { left: 30px; }
+    #right-images { right: 30px; }
+
+    @keyframes floatMove {
+      0% { transform: translateX(0px); }
+      100% { transform: translateX(20px); }
+    }
+
+    .show { opacity: 1 !important; }
+
+    @media (max-width: 768px) {
+      #Loding h1 { font-size: 50px; }
+      #Loding a { font-size: large; padding: 12px 30px; }
+      .side-images img { width: 100px; height: 70px; }
+    }
+
+    #ld_back {
+      z-index: -1;
+      height: 100vh;
+      width: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0; left: 0;
+      opacity: 0.5;
+    }
+
+    /* --- MAIN APP STYLES --- */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+    
+    :root {
+      --bg1: linear-gradient(-45deg,#0f172a,#001f3f,#111827,#0a192f);
+      --neon: #60a5fa;
+      --accent: #a78bfa;
+      --glass: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.08);
+    }
+
+    #Loding2 {
+      font-family: 'Poppins', sans-serif;
+      color: #e6eef8;
+      background: var(--bg1);
+      background-size: 400% 400%;
+      animation: ks-wave 20s ease infinite;
+      position: relative;
+      z-index: 2;
+      display: none; /* Hidden initially */
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    @keyframes ks-wave { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    
+    #ks-particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.35; }
+
+    .ks-hero { height: 40vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; z-index: 1; position: relative; padding: 0 20px;}
+    .ks-hero h1 { font-size: 3rem; margin: 0; background: linear-gradient(90deg, var(--neon), var(--accent), #f472b6); background-clip: text; -webkit-background-clip: text; color: transparent; animation: ks-grad 6s linear infinite; }
+    @keyframes ks-grad { 0%{background-position:0%} 100%{background-position:100%} }
+    .ks-subtitle { color: #bcd7ff; opacity: 0.9; margin: 0; max-width: 800px; line-height: 1.5; }
+    .ks-cta { margin-top: 10px; padding: 10px 26px; border-radius: 999px; border: none; background: linear-gradient(90deg, var(--neon), var(--accent)); color: black; font-weight: 600; cursor: pointer; box-shadow: 0 6px 30px rgba(96,165,250,0.15); transition: transform 0.2s; }
+    .ks-cta:hover { transform: scale(1.05); }
+
+    .ks-container { display: flex; gap: 24px; align-items: flex-start; padding: 40px; z-index: 1; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; position: relative; }
+    .ks-console { flex: 0 0 360px; background: var(--glass); border: 1px solid var(--glass-border); padding: 18px; border-radius: 14px; backdrop-filter: blur(8px); box-shadow: 0 10px 40px rgba(2,6,23,0.6); display: flex; flex-direction: column; }
+    .ks-console-head { font-weight: 700; margin-bottom: 8px; color: var(--neon); text-transform: uppercase; font-size: 0.95rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+    .ks-output { min-height: 220px; flex-grow: 1; }
+    
+    .ks-welcome { color: #bcd7ff; margin-bottom: 12px; }
+    .ks-subject-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .ks-subject { width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.06); color: var(--neon); padding: 10px 12px; border-radius: 10px; cursor: pointer; text-align: left; font-weight: 600; transition: all 0.2s; }
+    .ks-subject:hover, .ks-subject.active { background: var(--neon); color: #001; border-color: transparent; box-shadow: 0 8px 30px rgba(96,165,250,0.12); }
+
+    .ks-console-actions { display: flex; gap: 8px; margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; }
+    .ks-console-actions button { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); background: transparent; color: #e6eef8; cursor: pointer; transition: 0.2s; }
+    .ks-console-actions button:hover { background: rgba(255,255,255,0.1); }
+    #ks-open-all { background: linear-gradient(90deg, var(--neon), var(--accent)); color: #001; font-weight: 700; border: none; }
+    #ks-open-all:hover { opacity: 0.9; }
+
+    .ks-cards { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+    .ks-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); padding: 16px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; min-height: 110px; transition: transform 0.2s; }
+    .ks-card:hover { transform: translateY(-5px); border-color: var(--neon); }
+    .ks-card h4 { margin: 0; font-size: 1rem; color: #dfefff; }
+    .ks-card p { margin: 0; color: #9fb7df; font-size: 0.85rem; }
+    .ks-card .ks-actions { margin-top: auto; display: flex; gap: 8px; }
+    .ks-btn { padding: 8px 10px; border-radius: 8px; border: none; cursor: pointer; font-weight: 700; font-size: 0.8rem; }
+    .ks-open { background: linear-gradient(90deg, var(--neon), var(--accent)); color: #001; }
+    .ks-first { background: transparent; border: 1px solid rgba(255,255,255,0.06); color: #e6eef8; }
+    .ks-first:hover { background: rgba(255,255,255,0.05); }
+
+    .ks-footer { padding: 24px; text-align: center; opacity: 0.85; color: #bcd7ff; z-index: 1; position: relative; }
+
+    @media (max-width: 900px) { .ks-container { flex-direction: column; padding: 22px; } .ks-console { width: 100%; } .ks-cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .ks-cards { grid-template-columns: 1fr; } .ks-hero h1 { font-size: 2rem; } }
+
+    /* Transitions */
+    .fade-out { opacity: 0; transform: scale(0.95); transition: opacity 0.8s ease, transform 0.8s ease; pointer-events: none; }
+    .fade-in { opacity: 0; transform: scale(1.05); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .fade-in.show { opacity: 1; transform: scale(1); }
+  </style>
+</head>
+
+<body>
+  <div id="Loding">
+    <h1>Welcome to Launcher</h1>
+    <a id="launch-btn">Launch</a>
+    <img src="Things/photo_2025-10-07_20-09-39(2).jpg" id="ld_back" alt="Background">
+  </div>
+  
+  <div class="side-images" id="left-images">
+    <img src="Things/img1.jpg" alt="Img1" style="border-radius: 0 30px 30px 30px;"/>
+    <img src="Things/sir.jpeg" alt="Img2" style="border-radius: 0 30px 30px 0;"/>
+    <img src="Things/img3.jpg" alt="Img3" style="border-radius: 30px 30px 30px 0;"/>
+  </div>
+  
+  <div class="side-images" id="right-images">
+    <img src="Things/img4.jpg" alt="Img4" style="border-radius: 30px 30px 0 30px;"/>
+    <img src="Things/img5.jpg" alt="Img5" style="border-radius: 30px 0 0 30px;"/>
+    <img src="Things/img6.jpg" alt="Img6" style="border-radius: 30px 0 30px 30px;"/>
+  </div>
+
+  <div id="Loding2">
+    <canvas id="ks-particles"></canvas>
+
+    <div class="ks-hero">
+      <h1>🌊 LAUNCHER — Study Console</h1>
+      <p class="ks-subtitle">Press keys: <strong>[p]</strong> Python • <strong>[c]</strong> C • <strong>[j]</strong> Java • <strong>[w]</strong> Web • <strong>[a]</strong> Cyber • <strong>[l]</strong> Linux • <strong>[h]</strong> CS50 • <strong>[e]</strong> Exit</p>
+      <button id="ks-scroll-to-menu" class="ks-cta">Open Menu</button>
+    </div>
+
+    <section id="ks-menu" class="ks-container">
+      <aside class="ks-console">
+        <div class="ks-console-head">Terminal Launcher</div>
+        
+        <div id="ks-output" class="ks-output"></div>
+
+        <div class="ks-console-actions">
+          <button id="ks-open-all" title="Open all links in current list">Open All</button>
+          <button id="ks-back" style="display:none;">Back</button>
+          <button id="ks-exit">Exit</button>
+        </div>
+      </aside>
+
+      <div class="ks-cards" id="ks-cards">
+        </div>
+    </section>
+
+    <div class="ks-footer">Made with ⚡and by <strong>Jeet Sarkar</strong></div>
+  </div>
+
+  <script>
+    /* --- DATA --- */
+    const COURSES = {
+      python: [
+        ['Code With Harry', 'https://youtu.be/UrsmFxEIp5k?si=YHif0iiZFbr9Khu9'],
+        ['Apna College', 'https://www.youtube.com/watch?v=t2_Q2BRzeEE&list=PLGjplNEQ1it8-0CmoljS5yeV-GlKSUEt0'],
+        ['100 Days of Code (Harry)', 'https://www.youtube.com/watch?v=7wnove7K-ZQ&list=PLu0W_9lII9agwh1XjRt242xIpHhPT2llg'],
+        ['CS50 Python', 'https://www.youtube.com/live/0eNc5lJfZFM?si=MUi3-KwHXDC4X5rh']
+      ],
+      c: [
+        ['CS50', 'https://www.youtube.com/live/89cbCbWrM4U?si=hfJmRcdrvm4YBVPm'],
+        ['College Wala (One-shot)', 'https://youtu.be/rQoqCP7LX60?si=9dvncsl2B0HybnU1'],
+        ['College Wala (Playlist)', 'https://youtube.com/playlist?list=PLxgZQoSe9cg1drBnejUaDD9GEJBGQ5hMt'],
+        ['Apna College', 'https://youtu.be/irqbmMNs2Bo?si=2nxfPB0T4hb-0LVU'],
+        ['Code With Harry', 'https://youtu.be/7Dh73z3icd8?si=mk2gj6LHHtqNHhCi'],
+        ['Dr. Chuck (K&R Book)', 'https://youtu.be/PaPN51Mm5qQ?si=2A4Gf59c0NN0Rvqe'],
+        ['Bro Code', 'https://youtu.be/xND0t1pr3KY?si=YWRsyNKmqKX6o0_B']
+      ],
+      java: [
+        ['Apna College + DSA', 'https://youtu.be/I5srDu75h_M?si=jtg_Sy5KnhZD841w'],
+        ['Bro Code (GOAT)', 'https://youtu.be/xTtL8E4LzTQ?si=fF_oBtbKBofkZYba'],
+        ['Code With Harry', 'https://www.youtube.com/watch?v=ntLJmHOJ0ME&list=PLu0W_9lII9agS67Uits0UnJyrYiXhDS6q'],
+        ['Apna College (One-shot)', 'https://youtu.be/UmnCZ7-9yDY?si=mo10zbRe40aoDxv4'],
+        ['Engineering Digest (Crash Course)', 'https://youtu.be/7-lK9EpBS_Y?si=0i0mohuP6k8o53tN'],
+        ['Mosh (Beginner Only)', 'https://youtu.be/eIrMbAQSU34?si=2b6Qgn9EZQ19KCje']
+      ],
+      web: [
+        ['Code With Harry', 'https://youtube.com/playlist?list=PLu0W_9lII9agq5TrH9XLIKQvv0iaF2X3w'],
+        ['CS50', 'https://www.youtube.com/live/xiWUL3M9D8c?si=nVx_HxPi2qyakt09'],
+        ['Apna College (Boy)', 'https://youtu.be/Rek0NWPCNOc?si=o_OQvRrLEwUHh8_n'],
+        ['Apna College (Girl)', 'https://youtu.be/HcOc7P5BMi4?si=isGI0nFRFMNBf8jm']
+      ],
+      cyber: [
+        ['WS Cubetech (Playlist)', 'https://youtube.com/playlist?list=PLwO5-rumi8A4J7h4Fm92TEC00gfZUk7ls'],
+        ['WS Cubetech', 'https://youtu.be/v3iUx2SNspY?si=QhUQauZ6bHuLrl4E'],
+        ['Intallipa', 'https://youtu.be/Xdt-DeeT0dQ?si=P6CbwWuWa5hY2XUL']
+      ],
+      linux: [
+        ['Code With Harry', 'https://youtu.be/_tCY-c-sPZc?si=XkB6sm5cVtMLFKm4'],
+        ['Full Course for Beginners (GOAT)', 'https://youtu.be/sWbUDq4S6Y8?si=WUnyJpvhP44xk_AP'],
+        ['0 to Hero', 'https://youtube.com/playlist?list=PL0tP8lerTbX3eUtBFS0Ir4_aFqKuXWjYZ']
+      ],
+      cs50: [
+        ['CS50 Official Playlist', 'https://youtube.com/playlist?list=PLhQjrBD2T383q7Vn8QnTsVgSvyLpsqL_R']
+      ]
+    };
+
+    const KEY_MAP = { p:'python', c:'c', j:'java', w:'web', a:'cyber', l:'linux', h:'cs50', e:'exit' };
+
+    /* --- LAUNCH SCREEN LOGIC --- */
+    const launchBtn = document.getElementById("launch-btn");
+    const leftImages = document.getElementById("left-images");
+    const rightImages = document.getElementById("right-images");
+
+    if (launchBtn) {
+      launchBtn.addEventListener("mouseenter", () => {
+        leftImages.classList.add("show");
+        rightImages.classList.add("show");
+      });
+      launchBtn.addEventListener("mouseleave", () => {
+        leftImages.classList.remove("show");
+        rightImages.classList.remove("show");
+      });
+
+      launchBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        const L = document.getElementById('Loding');
+        const L2 = document.getElementById('Loding2');
+        
+        // 1. Fade out the start screen
+        L.classList.add('fade-out');
+        
+        setTimeout(() => {
+          L.style.display = 'none';
+          
+          // 2. Prepare the App Screen
+          L2.style.display = 'block';
+          
+          // --- FIX IS HERE: Remove 'fade-out' so clicks work again ---
+          L2.classList.remove('fade-out'); 
+          L2.classList.add('fade-in');
+          
+          requestAnimationFrame(() => L2.classList.add('show'));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          
+          // Initialize App content
+          renderCards();
+          renderMenu(); 
+        }, 800);
+      });
+    }
+
+    /* --- APP LOGIC --- */
+    const out = document.getElementById('ks-output');
+    const btnBack = document.getElementById('ks-back');
+    const btnOpenAll = document.getElementById('ks-open-all');
+    let currentCategory = null;
+
+    function renderMenu() {
+      currentCategory = null;
+      btnBack.style.display = 'none';
+      btnOpenAll.style.display = 'none';
+      
+      const html = `
+        <div class="ks-welcome">Choose a subject (click or press a key):</div>
+        <ul class="ks-subject-list">
+          <li><button class="ks-subject" data-key="p">Python (p)</button></li>
+          <li><button class="ks-subject" data-key="c">C (c)</button></li>
+          <li><button class="ks-subject" data-key="j">Java + DSA (j)</button></li>
+          <li><button class="ks-subject" data-key="w">Web Dev (w)</button></li>
+          <li><button class="ks-subject" data-key="a">Cyber Security (a)</button></li>
+          <li><button class="ks-subject" data-key="l">Linux (l)</button></li>
+          <li><button class="ks-subject" data-key="h">CS50 (h)</button></li>
+        </ul>`;
+      out.innerHTML = html;
+    }
+
+    function showCourse(key) {
+      const items = COURSES[key] || [];
+      if(items.length === 0) return;
+
+      currentCategory = key;
+      btnBack.style.display = 'inline-block';
+      btnOpenAll.style.display = 'inline-block';
+
+      let html = `<div class="ks-welcome">Sources for <strong>${key.toUpperCase()}</strong>:</div><ol>`;
+      
+      items.forEach(it => {
+        html += `<li style="margin:8px 0; color:#e6eef8;">
+                   <strong>${it[0]}</strong> 
+                   <button class="ks-open-link" data-url="${it[1]}" style="margin-left:10px; padding:4px 8px; border-radius:4px; border:none; cursor:pointer; background:var(--neon); color:black; font-weight:bold;">Open</button>
+                 </li>`;
+      });
+      html += '</ol>';
+      out.innerHTML = html;
+    }
+
+    /* Event Delegation for the Console Area */
+    out.addEventListener('click', (e) => {
+      const subjectBtn = e.target.closest('.ks-subject');
+      if (subjectBtn) {
+        showCourse(subjectBtn.dataset.key);
+      }
+      
+      const linkBtn = e.target.closest('.ks-open-link');
+      if (linkBtn) {
+        window.open(linkBtn.dataset.url, '_blank');
+      }
+    });
+
+    function renderCards() {
+      const container = document.getElementById('ks-cards');
+      container.innerHTML = '';
+      for (const [section, items] of Object.entries(COURSES)) {
+        const card = document.createElement('div');
+        card.className = 'ks-card';
+        card.innerHTML = `
+          <h4>${section.charAt(0).toUpperCase() + section.slice(1)}</h4>
+          <p>${items.length} source(s)</p>
+          <div class="ks-actions">
+            <button class="ks-btn ks-first" onclick="window.open('${items[0][1]}', '_blank')">Open First</button>
+            <button class="ks-btn ks-open" data-key="${section}">Open List</button>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+      
+      container.querySelectorAll('.ks-open').forEach(btn => {
+        btn.addEventListener('click', () => {
+           showCourse(btn.dataset.key);
+           document.getElementById('ks-menu').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    }
+
+    /* --- GLOBAL CONTROLS --- */
+    btnBack.addEventListener('click', renderMenu);
+
+    btnOpenAll.addEventListener('click', () => {
+      if (!currentCategory || !COURSES[currentCategory]) return;
+      COURSES[currentCategory].forEach(i => window.open(i[1], '_blank'));
+    });
+
+    document.getElementById('ks-exit').addEventListener('click', exitLauncher);
+    document.getElementById('ks-scroll-to-menu').addEventListener('click', () => {
+      document.getElementById('ks-menu').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    function exitLauncher() {
+      const L = document.getElementById('Loding');
+      const L2 = document.getElementById('Loding2');
+      
+      // 1. Hide the App Screen
+      L2.classList.remove('show');
+      L2.classList.remove('fade-in'); // Reset classes
+      L2.classList.add('fade-out');   // Add the fade out (and pointer-events: none)
+
+      setTimeout(() => {
+        L2.style.display = 'none';
+        
+        // 2. Show the Start Screen
+        L.style.display = 'flex'; 
+        // --- FIX IS HERE: Remove fade-out from Start Screen too ---
+        L.classList.remove('fade-out'); 
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 800);
+    }
+
+    /* --- KEYBOARD CONTROLS --- */
+    window.addEventListener('keydown', (ev) => {
+      if (document.getElementById('Loding2').style.display === 'none') return;
+      
+      const k = ev.key.toLowerCase();
+      
+      if (k === 'escape') {
+        if (currentCategory) {
+           renderMenu();
+        } else {
+           exitLauncher();
+        }
+        return;
+      }
+
+      if (k === 'e') { exitLauncher(); return; }
+
+      const section = KEY_MAP[k];
+      if (section) showCourse(section);
+    });
+
+    /* --- PARTICLES --- */
+    (function(){
+      const c = document.getElementById('ks-particles');
+      if(!c) return;
+      const ctx = c.getContext('2d');
+      let w = c.width = innerWidth, h = c.height = innerHeight;
+      window.addEventListener('resize', () => { w = c.width = innerWidth; h = c.height = innerHeight; });
+      
+      const pts = [];
+      for(let i=0; i<80; i++) {
+        pts.push({
+          x: Math.random()*w, 
+          y: Math.random()*h, 
+          r: Math.random()*2+0.5, 
+          dx: (Math.random()-0.5)*0.3, 
+          dy: (Math.random()-0.5)*0.3
+        });
+      }
+      
+      function loop(){
+        ctx.clearRect(0,0,w,h);
+        pts.forEach(p => {
+          p.x += p.dx; p.y += p.dy;
+          if(p.x < 0 || p.x > w) p.dx *= -1;
+          if(p.y < 0 || p.y > h) p.dy *= -1;
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(96,165,250,0.22)';
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+          ctx.fill();
+        });
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+</script>
+</body>
+</html>
